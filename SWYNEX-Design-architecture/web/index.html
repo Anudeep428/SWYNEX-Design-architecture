@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task 01 - Design architecture (Demo web deployment, simulated)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Demo web deployment (simulated) &mdash; test architecture</h1>
+  <p class="sub">Identity, network and storage boundaries, sized from the supplied practice data.
+     <strong>Synthetic data only</strong> &mdash; no real accounts, credentials or production systems.</p>
+</header>
+
+<main>
+<section aria-labelledby="h-arch">
+  <h2 id="h-arch">1. Architecture diagram</h2>
+  <div class="toolbar" role="group" aria-label="Highlight a boundary">
+    <span>Highlight:</span>
+    <button class="chip active" data-focus="all">All</button>
+    <button class="chip identity" data-focus="identity">Identity</button>
+    <button class="chip network" data-focus="network">Network</button>
+    <button class="chip storage" data-focus="storage">Storage</button>
+    <span class="hint">Click any box for details.</span>
+  </div>
+
+  <div id="diagram" class="diagram">
+    <svg id="edges" aria-hidden="true"></svg>
+
+    <div class="zone identity" data-zone="identity">
+      <h3>IDENTITY BOUNDARY <small>who may do what</small></h3>
+      <div class="node actor" id="user" data-node="user">Reviewer / developer<br><small>(synthetic user)</small></div>
+      <div class="node" id="idp" data-node="idp">Sandbox identity provider<br><small>sign-in + short-lived tokens &middot; MFA assumed</small></div>
+      <div class="node" id="r_view" data-node="r_view">role: viewer<br><small>read-only on both stores</small></div>
+      <div class="node" id="r_dep" data-node="r_dep">role: deployer<br><small>deploys the preview app; no local access</small></div>
+      <div class="node" id="r_run" data-node="r_run">role: app-runtime<br><small>service identity, least privilege per env</small></div>
+    </div>
+
+    <div class="zone network" data-zone="network">
+      <h3>NETWORK BOUNDARY <small>what may talk to what</small></h3>
+      <div class="env">
+        <h4>PREVIEW environment <small>private virtual network</small></h4>
+        <div class="tiers">
+          <div class="subnet"><h5>public subnet</h5>
+            <div class="node" id="edge_lb" data-node="edge_lb">HTTPS entry point<br><small>TLS, port 443 only</small><br><b data-stat="preview|network"></b></div></div>
+          <div class="subnet"><h5>private app subnet</h5>
+            <div class="node" id="p_app" data-node="p_app">Web app (compute)<br><small>no public IP</small><br><b data-stat="preview|compute"></b></div></div>
+          <div class="subnet"><h5>private data subnet</h5>
+            <div class="node" id="p_pe" data-node="p_pe">Private endpoint<br><small>no internet route</small></div></div>
+        </div>
+      </div>
+      <div class="env">
+        <h4>LOCAL environment <small>developer machine, loopback only</small></h4>
+        <div class="tiers">
+          <div class="subnet"><h5>127.0.0.1</h5>
+            <div class="node" id="l_net" data-node="l_net">Local proxy / network<br><b data-stat="local|network"></b></div></div>
+          <div class="subnet"><h5>127.0.0.1</h5>
+            <div class="node" id="l_app" data-node="l_app">Web app (compute)<br><small>bound to loopback</small><br><b data-stat="local|compute"></b></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone storage" data-zone="storage">
+      <h3>STORAGE BOUNDARY <small>where data lives</small></h3>
+      <div class="node" id="p_store" data-node="p_store">Preview object store<br><small>private, encrypted at rest</small><br><b data-stat="preview|storage"></b></div>
+      <div class="node" id="l_store" data-node="l_store">Local sandbox folder<br><small>synthetic data only</small><br><b data-stat="local|storage"></b></div>
+    </div>
+  </div>
+
+  <aside id="detail" class="detail" aria-live="polite">
+    <strong>Details</strong>
+    <p>Select a box in the diagram to see what it is, which boundary it belongs to, and the rule it enforces.</p>
+  </aside>
+</section>
+
+<section aria-labelledby="h-data">
+  <h2 id="h-data">2. Sizing from the practice data</h2>
+  <p>Computed in your browser from <code>input/practice-data.csv</code> (24 records, 5 fields). Cost index = requests &times; unit_cost, in unitless synthetic terms (assumption).</p>
+  <div class="scroll"><table id="summary"><thead><tr>
+    <th>environment</th><th>component</th><th>records</th><th>total requests</th><th>total storage_gb</th><th>cost index (synthetic)</th>
+  </tr></thead><tbody></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-val">
+  <h2 id="h-val">3. Validation evidence</h2>
+  <p>Six cases run live against the same rules as <code>src/validate_and_summarize.py</code>. Pass/fail is computed from what the validator really returned.</p>
+  <div class="toolbar">
+    <button id="run" class="primary">Run validation cases</button>
+    <button id="download" disabled>Download validation.csv</button>
+    <span id="score" class="score"></span>
+  </div>
+  <div class="scroll"><table id="results"><thead><tr>
+    <th>ID</th><th>Test case</th><th>Expected</th><th>Observed</th><th>Result</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <h3>Try your own CSV</h3>
+  <p>Choose a CSV with the header <code>component,environment,requests,storage_gb,unit_cost</code>. Nothing is uploaded; it is checked locally.</p>
+  <input type="file" id="file" accept=".csv,text/csv">
+  <pre id="custom" class="log" aria-live="polite">No file checked yet.</pre>
+</section>
+
+<section aria-labelledby="h-notes">
+  <h2 id="h-notes">4. Assumptions, decisions and limitations</h2>
+  <ul>
+    <li><b>Environments</b> are limited to <code>local</code> and <code>preview</code> (the only values in the data). Anything else, e.g. <code>production</code>, is rejected.</li>
+    <li><b>Allowed ranges</b> are my own choice, wrapping the observed data: requests 0&ndash;10,000, storage_gb 1&ndash;10, unit_cost 1&ndash;100.</li>
+    <li><b>Reject, don't repair:</b> the first bad row stops the run and is reported with its line number; missing values are never defaulted.</li>
+    <li><b>Limitations:</b> a design and data check only &mdash; nothing was deployed, and MFA/TLS/encryption are intended design, not verified. This simple CSV reader does not support quoted fields.</li>
+  </ul>
+</section>
+</main>
+
+<footer>Synthetic practice data &middot; SWYNEX Cloud Computing Internship, Task 01</footer>
+
+<script src="data.js"></script>
+<script src="validator.js"></script>
+<script src="cases.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

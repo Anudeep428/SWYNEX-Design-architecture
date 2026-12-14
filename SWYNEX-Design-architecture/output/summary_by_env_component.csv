@@ -1,0 +1,7 @@
+environment,component,records,total_requests,total_storage_gb,cost_index_synthetic
+local,compute,6,32464,33,809501
+local,network,1,2177,9,50071
+local,storage,4,16522,20,432650
+preview,compute,1,742,6,19292
+preview,network,6,27522,45,724765
+preview,storage,6,32330,51,979280

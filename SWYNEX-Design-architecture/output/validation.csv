@@ -1,0 +1,7 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,Exit 0; 24 records validated; 6 environment/component groups written,"Exit 0; OK: 24 records validated; wrote summary_by_env_component.csv and sizing.json to /tmp/tmp65a3hoiz; output files: ['sizing.json', 'summary_by_env_component.csv']",PASS,evidence/test_log.txt#T01
+T02,Missing or empty input,Exit 2; clear 'empty input' error; no output files written,Exit 2; ERROR[2]: input has a header but no data rows (empty input); output files: none,PASS,evidence/test_log.txt#T02
+T03,Constraint violation,Exit 3; rejected because 'production' is not an allowed (sandbox) environment,"Exit 3; ERROR[3]: line 2: environment 'production' not in ['local', 'preview']; output files: none",PASS,evidence/test_log.txt#T03
+T04,Constraint violation: negative requests,Exit 3; requests=-5 rejected as outside 0..10000,Exit 3; ERROR[3]: line 2: 'requests'=-5 outside allowed range 0..10000; output files: none,PASS,evidence/test_log.txt#T04
+T05,Missing value is not silently replaced,"Exit 3; blank requests reported, not defaulted to 0",Exit 3; ERROR[3]: line 2: missing value for 'requests'; output files: none,PASS,evidence/test_log.txt#T05
+T06,Input file does not exist,Exit 2; 'input file not found' error,Exit 2; ERROR[2]: input file not found: /home/claude/SWYNEX-Design-architecture/tests/fixtures/does_not_exist.csv; output files: none,PASS,evidence/test_log.txt#T06

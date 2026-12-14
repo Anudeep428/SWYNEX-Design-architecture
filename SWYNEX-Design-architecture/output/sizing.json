@@ -1,0 +1,45 @@
+{
+  "by_environment": {
+    "local": {
+      "compute": {
+        "cost_index": 809501,
+        "records": 6,
+        "requests": 32464,
+        "storage_gb": 33
+      },
+      "network": {
+        "cost_index": 50071,
+        "records": 1,
+        "requests": 2177,
+        "storage_gb": 9
+      },
+      "storage": {
+        "cost_index": 432650,
+        "records": 4,
+        "requests": 16522,
+        "storage_gb": 20
+      }
+    },
+    "preview": {
+      "compute": {
+        "cost_index": 19292,
+        "records": 1,
+        "requests": 742,
+        "storage_gb": 6
+      },
+      "network": {
+        "cost_index": 724765,
+        "records": 6,
+        "requests": 27522,
+        "storage_gb": 45
+      },
+      "storage": {
+        "cost_index": 979280,
+        "records": 6,
+        "requests": 32330,
+        "storage_gb": 51
+      }
+    }
+  },
+  "records": 24
+}
